@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>group.buscaminas</groupId>
+    <artifactId>programas-launch4j</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+    <name>Programas de la asignatura con Launch4j</name>
+    <description>Empaquetado de Buscaminas y NewMain con Maven Assembly y Launch4j.</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>8</maven.compiler.release>
+        <launch4j.version>2.7.0</launch4j.version>
+    </properties>
+
+    <build>
+        <directory>${project.basedir}/../target-launch4j</directory>
+        <sourceDirectory>${project.basedir}/../main/java</sourceDirectory>
+
+        <plugins>
+            <!-- Compila las clases compartidas una sola vez, compatibles con Java 8+. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+
+            <!-- Genera dos JAR autocontenidos; cada uno declara su propia clase principal. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.7.1</version>
+                <configuration>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                    <appendAssemblyId>true</appendAssemblyId>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>jar-buscaminas</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>Buscaminas</finalName>
+                            <archive>
+                                <manifest>
+                                    <mainClass>group.buscaminas.Buscaminas</mainClass>
+                                </manifest>
+                            </archive>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>jar-newmain</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>NewMain</finalName>
+                            <archive>
+                                <manifest>
+                                    <mainClass>group.buscaminas.NewMain</mainClass>
+                                </manifest>
+                            </archive>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Launch4j convierte cada JAR autocontenido en un EXE separado. -->
+            <plugin>
+                <groupId>com.akathist.maven.plugins.launch4j</groupId>
+                <artifactId>launch4j-maven-plugin</artifactId>
+                <version>${launch4j.version}</version>
+                <executions>
+                    <execution>
+                        <id>exe-buscaminas</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>launch4j</goal>
+                        </goals>
+                        <configuration>
+                            <headerType>gui</headerType>
+                            <outfile>${project.build.directory}/Buscaminas.exe</outfile>
+                            <jar>${project.build.directory}/Buscaminas-jar-with-dependencies.jar</jar>
+                            <dontWrapJar>false</dontWrapJar>
+                            <errTitle>Buscaminas</errTitle>
+                            <chdir>.</chdir>
+                            <jre>
+                                <path>%JAVA_HOME%;%PATH%</path>
+                                <minVersion>1.8.0</minVersion>
+                                <maxHeapSize>512</maxHeapSize>
+                            </jre>
+                            <versionInfo>
+                                <fileVersion>1.0.0.0</fileVersion>
+                                <txtFileVersion>1.0.0</txtFileVersion>
+                                <fileDescription>Juego Buscaminas</fileDescription>
+                                <copyright>Copyright (c) 2026</copyright>
+                                <productVersion>1.0.0.0</productVersion>
+                                <txtProductVersion>1.0.0</txtProductVersion>
+                                <productName>Buscaminas</productName>
+                                <internalName>Buscaminas</internalName>
+                                <originalFilename>Buscaminas.exe</originalFilename>
+                                <language>SPANISH</language>
+                            </versionInfo>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>exe-newmain</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>launch4j</goal>
+                        </goals>
+                        <configuration>
+                            <headerType>console</headerType>
+                            <outfile>${project.build.directory}/NewMain.exe</outfile>
+                            <jar>${project.build.directory}/NewMain-jar-with-dependencies.jar</jar>
+                            <dontWrapJar>false</dontWrapJar>
+                            <errTitle>NewMain</errTitle>
+                            <chdir>.</chdir>
+                            <jre>
+                                <path>%JAVA_HOME%;%PATH%</path>
+                                <minVersion>1.8.0</minVersion>
+                                <maxHeapSize>256</maxHeapSize>
+                            </jre>
+                            <versionInfo>
+                                <fileVersion>1.0.0.0</fileVersion>
+                                <txtFileVersion>1.0.0</txtFileVersion>
+                                <fileDescription>Programa de consola NewMain</fileDescription>
+                                <copyright>Copyright (c) 2026</copyright>
+                                <productVersion>1.0.0.0</productVersion>
+                                <txtProductVersion>1.0.0</txtProductVersion>
+                                <productName>NewMain</productName>
+                                <internalName>NewMain</internalName>
+                                <originalFilename>NewMain.exe</originalFilename>
+                                <language>SPANISH</language>
+                            </versionInfo>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
